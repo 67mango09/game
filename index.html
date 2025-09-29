@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniGame Universe – 20 Games</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      color: #222;
+      overflow-x: hidden;
+    }
+    header {
+      text-align: center;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      color: white;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      padding: 2rem;
+    }
+    .game-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      cursor: pointer;
+      text-align: center;
+      padding: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    #gameArea {
+      display: none;
+      padding: 1rem;
+      text-align: center;
+    }
+    canvas {
+      background: #222;
+      display: block;
+      margin: 0 auto;
+    }
+    button.back {
+      margin: 1rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #ff7675;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 MiniGame Universe 🎮</h1>
+    <p>20 silly addictive games in one page</p>
+  </header>
+
+  <main class="game-grid" id="menu"></main>
+
+  <section id="gameArea">
+    <button class="back" onclick="backToMenu()">⬅ Back</button>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+  </section>
+
+  <script>
+    const menu = document.getElementById('menu');
+    const gameArea = document.getElementById('gameArea');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let interval;
+
+    // 20 game definitions
+    const games = [
+      "Snake","Pong","Flappy","2048","BrickBreaker",
+      "SpaceShooter","DodgeBlocks","Runner","CookieClicker","Reaction",
+      "Memory","WhackMole","Spinner","FallingRocks","Platformer",
+      "Maze","MathQuiz","Typing","ColorMatch","FastClick"
+    ];
+
+    // build menu
+    games.forEach(name=>{
+      const card=document.createElement("div");
+      card.className="game-card";
+      card.innerHTML="<h3>"+name+"</h3>";
+      card.onclick=()=>startGame(name);
+      menu.appendChild(card);
+    });
+
+    function backToMenu(){
+      clearInterval(interval);
+      ctx.clearRect(0,0,400,400);
+      gameArea.style.display='none';
+      menu.style.display='grid';
+    }
+
+    function startGame(name){
+      menu.style.display='none';
+      gameArea.style.display='block';
+      clearInterval(interval);
+      ctx.clearRect(0,0,400,400);
+      if(name==="Snake") snakeGame();
+      if(name==="Pong") pongGame();
+      if(name==="Flappy") flappyGame();
+      if(name==="2048") game2048();
+      if(name==="BrickBreaker") breakoutGame();
+      if(name==="SpaceShooter") spaceGame();
+      if(name==="DodgeBlocks") dodgeGame();
+      if(name==="Runner") runnerGame();
+      if(name==="CookieClicker") cookieGame();
+      if(name==="Reaction") reactionGame();
+      if(name==="Memory") memoryGame();
+      if(name==="WhackMole") whackGame();
+      if(name==="Spinner") spinnerGame();
+      if(name==="FallingRocks") rocksGame();
+      if(name==="Platformer") platformGame();
+      if(name==="Maze") mazeGame();
+      if(name==="MathQuiz") mathGame();
+      if(name==="Typing") typingGame();
+      if(name==="ColorMatch") colorGame();
+      if(name==="FastClick") fastClickGame();
+    }
+
+    // --- Game implementations ---
+    function snakeGame(){let box=20,snake=[{x:9*box,y:10*box}],food={x:5*box,y:5*box},d;
+      document.onkeydown=e=>{if(e.keyCode==37&&d!=="RIGHT")d="LEFT";if(e.keyCode==38&&d!=="DOWN")d="UP";if(e.keyCode==39&&d!=="LEFT")d="RIGHT";if(e.keyCode==40&&d!=="UP")d="DOWN";}
+      interval=setInterval(()=>{ctx.fillStyle="black";ctx.fillRect(0,0,400,400);for(let i=0;i<snake.length;i++){ctx.fillStyle=i==0?"lime":"white";ctx.fillRect(snake[i].x,snake[i].y,box,box);}
+        ctx.fillStyle="red";ctx.fillRect(food.x,food.y,box,box);let x=snake[0].x,y=snake[0].y;
+        if(d==="LEFT")x-=box;if(d==="UP")y-=box;if(d==="RIGHT")x+=box;if(d==="DOWN")y+=box;
+        if(x==food.x&&y==food.y)food={x:Math.floor(Math.random()*19)*box,y:Math.floor(Math.random()*19)*box};else snake.pop();
+        let newHead={x,y};if(x<0||y<0||x>=400||y>=400||snake.some(s=>s.x==x&&s.y==y))backToMenu();snake.unshift(newHead);},100);}
+    function pongGame(){let bx=200,by=200,vx=2,vy=2,py=150;
+      document.onkeydown=e=>{if(e.keyCode==38)py-=20;if(e.keyCode==40)py+=20;}
+      interval=setInterval(()=>{ctx.fillStyle="black";ctx.fillRect(0,0,400,400);ctx.fillStyle="white";ctx.fillRect(10,py,10,80);
+        ctx.beginPath();ctx.arc(bx,by,10,0,Math.PI*2);ctx.fill();bx+=vx;by+=vy;if(by<0||by>400)vy*=-1;if(bx<20&&by>py&&by<py+80)vx*=-1;if(bx>400)backToMenu();},20);}
+    function flappyGame(){let y=150,v=0,pipes=[],f=0;document.onkeydown=()=>v=-8;
+      interval=setInterval(()=>{ctx.fillStyle="skyblue";ctx.fillRect(0,0,400,400);y+=v;v+=0.5;ctx.fillStyle="yellow";ctx.fillRect(50,y,20,20);
+        if(f%90==0)pipes.push({x:400,h:Math.random()*200+50});pipes.forEach(p=>{ctx.fillStyle="green";ctx.fillRect(p.x,0,40,p.h-50);ctx.fillRect(p.x,p.h+50,40,400);p.x-=2;
+          if(50<p.x+40&&70>p.x&&(y<p.h-50||y+20>p.h+50))backToMenu();});f++;},20);}
+    function game2048(){let s=4,g=[...Array(s)].map(()=>Array(s).fill(0));function add(){let o=[];for(let i=0;i<s;i++)for(let j=0;j<s;j++)if(!g[i][j])o.push({i,j});
+        if(o.length){let p=o[Math.random()*o.length|0];g[p.i][p.j]=Math.random()<.9?2:4;}}add();add();
+      document.onkeydown=e=>{let d;if(e.keyCode==37)d="L";if(e.keyCode==39)d="R";if(e.keyCode==38)d="U";if(e.keyCode==40)d="D";if(d)move(d);};
+      function slide(r){r=r.filter(v=>v);for(let i=0;i<r.length-1;i++)if(r[i]==r[i+1]){r[i]*=2;r[i+1]=0;}r=r.filter(v=>v);while(r.length<s)r.push(0);return r;}
+      function move(dir){for(let i=0;i<s;i++){let row=[];for(let j=0;j<s;j++)row.push(dir=="L"||dir=="R"?g[i][j]:g[j][i]);if(dir=="R"||dir=="D")row.reverse();row=slide(row);if(dir=="R"||dir=="D")row.reverse();
+          for(let j=0;j<s;j++)if(dir=="L"||dir=="R")g[i][j]=row[j];else g[j][i]=row[j];}add();draw();}
+      function draw(){ctx.fillStyle="beige";ctx.fillRect(0,0,400,400);ctx.font="20px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+        for(let i=0;i<s;i++)for(let j=0;j<s;j++){ctx.fillStyle=g[i][j]?"#f39c12":"#ccc";ctx.fillRect(j*100,i*100,100,100);if(g[i][j]){ctx.fillStyle="white";ctx.fillText(g[i][j],j*100+50,i*100+50);}}}
+      draw();}
+    function breakoutGame(){let x=200,y=200,vx=2,vy=-2,p=150,br=[];for(let i=0;i<5;i++)for(let j=0;j<8;j++)br.push({x:j*50,y:i*20,w:48,h:18});document.onkeydown=e=>{if(e.keyCode==37)p-=20;if(e.keyCode==39)p+=20;}
+      interval=setInterval(()=>{ctx.fillStyle="black";ctx.fillRect(0,0,400,400);ctx.fillStyle="white";ctx.fillRect(p,380,80,10);ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();x+=vx;y+=vy;
+        if(y<0)vy*=-1;if(x<0||x>400)vx*=-1;if(y>400)backToMenu();if(x>p&&x<p+80&&y>370)vy*=-1;br.forEach((b,i)=>{if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){vy*=-1;br.splice(i,1);}});ctx.fillStyle="red";br.forEach(b=>ctx.fillRect(b.x,b.y,b.w,b.h));},20);}
+    function spaceGame(){let ship=180,bul=[],en=[];document.onkeydown=e=>{if(e.keyCode==37)ship-=20;if(e.keyCode==39)ship+=20;if(e.keyCode==32)bul.push({x:ship+10,y:350});}
+      interval=setInterval(()=>{ctx.fillStyle="black";ctx.fillRect(0,0,400,400);ctx.fillStyle="white";ctx.fillRect(ship,360,40,20);ctx.fillStyle="lime";bul.forEach(b=>{b.y-=5;ctx.fillRect(b.x,b.y,5,10);});if(Math.random()<0.05)en.push({x:Math.random()*380,y:0});
+        ctx.fillStyle="red";en.forEach((e,i)=>{e.y+=2;ctx.fillRect(e.x,e.y,20,20);bul.forEach((b,bi)=>{if(b.x>e.x&&b.x<e.x+20&&b.y>e.y&&b.y<e.y+20){en.splice(i,1);bul.splice(bi,1);}});if(e.y>400)backToMenu();});},30);}
+    function dodgeGame(){let px=200,py=350,obs=[];document.onkeydown=e=>{if(e.keyCode==37)px-=20;if(e.keyCode==39)px+=20;}
+      interval=setInterval(()=>{ctx.fillStyle="black";ctx.fillRect(0,0,400,400);ctx.fillStyle="white";ctx.fillRect(px,py,20,20);if(Math.random()<0.05)obs.push({x:Math.random()*380,y:0});
+        ctx.fillStyle="red";obs.forEach(o=>{o.y+=5;ctx.fillRect(o.x,o.y,20,20);if(px<o.x+20&&px+20>o.x&&py<o.y+20&&py+20>o.y)backToMenu();});},30);}
+    function runnerGame(){let y=300,v=0;document.onkeydown=e=>{if(e.keyCode==32&&y==300)v=-12;}
+      interval=setInterval(()=>{ctx.fillStyle="skyblue";ctx.fillRect(0,0,400,400);ctx.fillStyle="green";ctx.fillRect(0,320,400,80);y+=v;v+=1;if(y>300){y=300;v=0;}ctx.fillStyle="orange";ctx.fillRect(50,y,30,30);},30);}
+    function cookieGame(){let c=0;canvas.onclick=()=>c++;interval=setInterval(()=>{ctx.fillStyle="beige";ctx.fillRect(0,0,400,400);ctx.fillStyle="brown";ctx.beginPath();ctx.arc(200,200,80,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="black";ctx.font="20px Arial";ctx.fillText("Cookies: "+c,200,30);},30);}
+    function reactionGame(){let start=Date.now(),wait=Math.random()*2000+1000,go=false;canvas.onclick=()=>{if(go){alert("Time: "+(Date.now()-start-wait)+"ms");backToMenu();}};interval=setInterval(()=>{ctx.fillStyle=go?"green":"red";ctx.fillRect(0,0,400,400);if(Date.now()-start>wait)go=true;},50);}
+    function memoryGame(){let cards=[1,1,2,2,3,3,4,4],flipped=[],found=0;cards.sort(()=>Math.random()-.5);canvas.onclick=e=>{let i=Math.floor(e.offsetX/100)+Math.floor(e.offsetY/200)*4;if(flipped.length<2&&!flipped.includes(i))flipped.push(i);if(flipped.length==2){if(cards[flipped[0]]==cards[flipped[1]]){found+=2;}setTimeout(()=>flipped=[],500);}};
+      interval=setInterval(()=>{ctx.fillStyle="white";ctx.fillRect(0,0,400,400);for(let i=0;i<8;i++){ctx.fillStyle=flipped.includes(i)||found/2>i/2?"lightblue":"gray";ctx.fillRect(i%4*100,Math.floor(i/4)*200,100,200);
+        if(flipped.includes(i)||found/2>i/2){ctx.fillStyle="black";ctx.fillText(cards[i],i%4*100+50,Math.floor(i/4)*200+100);}}},100);}
+    function whackGame(){let mole={x:200,y:200};canvas.onclick=e=>{if(e.offsetX>mole.x&&e.offsetX<mole.x+50&&e.offsetY>mole.y&&e.offsetY<mole.y+50)mole={x:Math.random()*350,y:Math.random()*350};};
+      interval=setInterval(()=>{ctx.fillStyle="green";ctx.fillRect(0,0,400,400);ctx.fillStyle="brown";ctx.fillRect(mole.x,mole.y,50,50);},100);}
+    function spinnerGame(){let angle=0;interval=setInterval(()=>{ctx.fillStyle="white";ctx.fillRect(0,0,400,400);ctx.save();ctx.translate(200,200);ctx.rotate(angle);ctx.fillStyle="blue";ctx.fillRect(-10,-100,20,200);ctx.restore();angle+=0.1;},30);}
+    function rocksGame(){let p=200,rocks=[];document.onkeydown=e=>{if(e.keyCode==37)p-=20;if(e.keyCode==39)p+=20;}
+      interval=setInterval(()=>{ctx.fillStyle="black";ctx.fillRect(0,0,400,400);ctx.fillStyle="white";ctx.fillRect(p,380,40,20);if(Math.random()<0.05)rocks.push({x:Math.random()*380,y:0});ctx.fillStyle="gray";rocks.forEach(r=>{r.y+=5;ctx.fillRect(r.x,r.y,20,20);if(r.y>360&&r.x>p&&r.x<p+40)backToMenu();});},30);}
+    function platformGame(){let x=200,y=200,v=0;document.onkeydown=e=>{if(e.keyCode==32)v=-10;}
+      interval=setInterval(()=>{ctx.fillStyle="skyblue";ctx.fillRect(0,0,400,400);y+=v;v+=1;if(y>370)y=370;ctx.fillStyle="red";ctx.fillRect(x,y,30,30);ctx.fillStyle="green";ctx.fillRect(0,380,400,20);},30);}
+    function mazeGame(){ctx.fillStyle="white";ctx.fillRect(0,0,400,400);ctx.fillStyle="black";for(let i=0;i<20;i++)ctx.fillRect(Math.random()*380,Math.random()*380,20,20);let px=20,py=20;document.onkeydown=e=>{if(e.keyCode==37)px-=10;if(e.keyCode==39)px+=10;if(e.keyCode==38)py-=10;if(e.keyCode==40)py+=10;};interval=setInterval(()=>{ctx.fillStyle="white";ctx.fillRect(0,0,400,400);ctx.fillStyle="blue";ctx.fillRect(px,py,20,20);},30);}
+    function mathGame(){let q1=Math.floor(Math.random()*10),q2=Math.floor(Math.random()*10);let ans=q1+q2;let input="";document.onkeydown=e=>{if(e.key>="0"&&e<="9")input+=e.key;if(e.key=="Enter"){if(+input==ans)alert("Correct!");backToMenu();}};ctx.fillStyle="white";ctx.fillRect(0,0,400,400);ctx.fillStyle="black";ctx.font="30px Arial";ctx.fillText(q1+"+"+q2+"=?",200,200);}
+    function typingGame(){let word="hello",typed="";document.onkeydown=e=>{if(e.key.length==1)typed+=e.key;if(typed==word){alert("Done!");backToMenu();}};interval=setInterval(()=>{ctx.fillStyle="white";ctx.fillRect(0,0,400,400);ctx.fillStyle="black";ctx.fillText(word,200,200);ctx.fillText(typed,200,250);},50);}
+    function colorGame(){let color=["red","green","blue","yellow"],target=color[Math.random()*4|0];canvas.onclick=e=>backToMenu();interval=setInterval(()=>{ctx.fillStyle="white";ctx.fillRect(0,0,400,400);ctx.fillStyle=target;ctx.fillRect(150,150,100,100);},100);}
+    function fastClickGame(){let count=0;canvas.onclick=()=>count++;interval=setInterval(()=>{ctx.fillStyle="white";ctx.fillRect(0,0,400,400);ctx.fillStyle="black";ctx.fillText("Clicks: "+count,200,200);},50);}
+  </script>
+</body>
+</html>
